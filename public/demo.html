@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeadRescue AI — Summit Air Solutions</title>
+  <style>
+    :root {
+      --navy-950: #070d19;
+      --navy-900: #0b1324;
+      --navy-800: #111c33;
+      --navy-700: #1b2a4a;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-700: #334155;
+      --slate-900: #0f172a;
+      --sky-500: #0ea5e9;
+      --sky-600: #0284c7;
+      --emerald-600: #059669;
+      --amber-600: #d97706;
+      --red-600: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--slate-50);
+      color: var(--slate-900);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+    .app-layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 252px;
+      background: var(--navy-900);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--navy-800);
+      flex-shrink: 0;
+    }
+    .sidebar-brand {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--navy-800);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: rgba(14,165,233,0.18);
+      border: 1px solid rgba(56,189,248,0.35);
+      color: #38bdf8;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-list { padding: 14px 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #cbd5e1;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      width: 100%;
+    }
+    .nav-item:hover { background: var(--navy-800); color: #fff; }
+    .nav-item.active {
+      background: rgba(14,165,233,0.14);
+      color: #7dd3fc;
+      border-color: rgba(14,165,233,0.28);
+    }
+    .sidebar-footer { padding: 14px; border-top: 1px solid var(--navy-800); display: flex; flex-direction: column; gap: 10px; }
+    .sim-banner {
+      font-size: 11px;
+      color: #fcd34d;
+      background: rgba(245,158,11,0.12);
+      border: 1px solid rgba(245,158,11,0.25);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+    .main-col { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--slate-200);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .topbar h1 { margin: 0; font-size: 18px; font-weight: 650; }
+    .topbar p { margin: 2px 0 0; font-size: 12px; color: var(--slate-500); }
+    .content { padding: 24px; max-width: 1280px; width: 100%; margin: 0 auto; }
+    .grid { display: grid; gap: 16px; }
+    .grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .kpi-label { font-size: 12px; color: var(--slate-500); font-weight: 500; }
+    .kpi-value { font-size: 26px; font-weight: 700; margin-top: 6px; color: var(--slate-900); }
+    .kpi-sub { font-size: 11px; color: var(--slate-500); margin-top: 4px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid var(--slate-200);
+      background: #fff;
+      color: var(--slate-700);
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--slate-100); }
+    .btn-primary { background: var(--navy-900); color: #fff; border-color: var(--navy-900); }
+    .btn-primary:hover { background: var(--navy-800); }
+    .btn-sky { background: var(--sky-600); color: #fff; border-color: var(--sky-600); }
+    .btn-sky:hover { background: #0369a1; }
+    .btn-amber { background: var(--amber-600); color: #fff; border-color: var(--amber-600); }
+    .btn-danger { background: #fef2f2; color: var(--red-600); border-color: #fecaca; }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--slate-900);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--slate-100);
+      color: var(--slate-700);
+    }
+    .badge-sky { background: #e0f2fe; color: #0369a1; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-red { background: #fee2e2; color: #b91c1c; }
+    .badge-green { background: #d1fae5; color: #065f46; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 10px 12px; font-size: 11.5px; color: var(--slate-500); background: var(--slate-50); border-bottom: 1px solid var(--slate-200); }
+    td { padding: 11px 12px; border-bottom: 1px solid var(--slate-100); vertical-align: middle; }
+    tr:hover td { background: #fafcff; }
+    .alert { padding: 11px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
+    .alert-info { background: #f0f9ff; border: 1px solid #bae6fd; color: #0c4a6e; }
+    .alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 150px; padding-top: 12px; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
+    .bar-fill { width: 100%; max-width: 24px; background: var(--sky-600); border-radius: 4px 4px 0 0; min-height: 3px; }
+    .progress-track { height: 7px; background: var(--slate-100); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--navy-800); border-radius: 999px; }
+    .chat-box { display: flex; flex-direction: column; height: 500px; }
+    .chat-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 14px; }
+    .msg-row { display: flex; }
+    .msg-row.customer { justify-content: flex-end; }
+    .msg-bubble { max-width: 80%; padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.45; }
+    .msg-row.customer .msg-bubble { background: var(--navy-900); color: #fff; }
+    .msg-row.assistant .msg-bubble { background: var(--slate-100); color: var(--slate-900); border: 1px solid var(--slate-200); }
+    .typing-bubble { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; border-radius: 12px; background: var(--slate-100); border: 1px solid var(--slate-200); font-size: 12px; color: var(--slate-500); }
+    .typing-dots { display: inline-flex; gap: 3px; }
+    .typing-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--sky-600); animation: lr-bounce 1s infinite ease-in-out; }
+    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes lr-bounce { 0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+    .prompt-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--slate-100); background: #f8fafc; }
+    .prompt-chip { font-size: 11px; padding: 5px 10px; border-radius: 999px; border: 1px solid #bae6fd; background: #f0f9ff; color: #0369a1; cursor: pointer; font-weight: 500; transition: background 0.15s; }
+    .prompt-chip:hover { background: #e0f2fe; }
+    .demo-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .demo-pill-dot { width: 7px; height: 7px; border-radius: 50%; background: #d97706; }
+    .mobile-menu-btn { display: none; }
+    .website-hero { background: var(--navy-900); color: #fff; padding: 48px 20px; }
+    .website-container { max-width: 1120px; margin: 0 auto; }
+    .chat-widget-fab { position: fixed; bottom: 20px; right: 20px; z-index: 40; }
+    .chat-widget-box {
+      position: fixed; bottom: 20px; right: 20px; width: 370px; max-width: calc(100vw - 24px);
+      height: 490px; background: #fff; border: 1px solid var(--slate-200); border-radius: 14px;
+      box-shadow: 0 20px 40px rgba(15,23,42,0.22); display: flex; flex-direction: column; z-index: 50;
+    }
+    @media (max-width: 1024px) {
+      .grid-5, .grid-4, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sidebar { display: none; position: fixed; left: 0; top: 0; bottom: 0; z-index: 60; }
+      .sidebar.open { display: flex; }
+      .mobile-menu-btn { display: inline-flex; }
+    }
+    @media (max-width: 640px) {
+      .grid-5, .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .content { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script>
+    const state = {
+      route: window.location.pathname || "/",
+      mobileNavOpen: false,
+      feedback: null,
+      error: null,
+      analytics: null,
+      analyticsRange: "30d",
+      leads: [],
+      leadFilters: { search: "", status: "All", source: "All", priority: "All" },
+      leadDetail: null,
+      appointments: [],
+      apptView: "list",
+      followUps: [],
+      followUpFilter: "All",
+      comms: [],
+      commChannel: "All",
+      settings: null,
+      services: [],
+      aiChat: {
+        conversationId: null,
+        collectedFields: {},
+        offeredSlots: [],
+        typing: false,
+        messages: [
+          {
+            role: "assistant",
+            content: "Hello! I'm the Summit Air Solutions 24/7 AI receptionist. Ask about HVAC repairs, pricing, hours, or click a quick prompt below to test instant booking!",
+            engine: "simulated_fallback",
+          },
+        ],
+      },
+      websiteChat: {
+        open: false,
+        conversationId: null,
+        offeredSlots: [],
+        typing: false,
+        messages: [
+          {
+            role: "assistant",
+            content: "Hi! Welcome to Summit Air Solutions. Need AC/heating repair, a $129 tune-up, or to book a tech tomorrow? Try a quick prompt below!",
+          },
+        ],
+      },
+      websiteSubmittedLead: null,
+    };
+
+    const QUICK_PROMPTS = [
+      "My AC is blowing warm air",
+      "How much is a tune-up?",
+      "Book a technician tomorrow",
+      "What are your hours & service area?",
+    ];
+
+    function formatTime12h(hhmm) {
+      if (!hhmm || !/^\d{1,2}:\d{2}$/.test(String(hhmm).trim())) return String(hhmm || "");
+      const [hStr, mStr] = String(hhmm).trim().split(":");
+      const h = Number(hStr);
+      const suffix = h >= 12 ? "PM" : "AM";
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${h12}:${mStr} ${suffix}`;
+    }
+
+    function formatUsd(amount) {
+      if (amount == null || Number.isNaN(Number(amount))) return "$—";
+      return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(Number(amount));
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, {
+        headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
+        ...opts,
+      });
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, data };
+    }
+
+    function navigate(path) {
+      state.route = path;
+      state.feedback = null;
+      state.error = null;
+      state.mobileNavOpen = false;
+      window.history.pushState({}, "", path);
+      loadRouteData();
+    }
+
+    window.addEventListener("popstate", () => {
+      state.route = window.location.pathname || "/";
+      loadRouteData();
+    });
+
+    async function loadRouteData() {
+      render();
+      const r = state.route;
+      if (r === "/") {
+        const res = await api(`/api/analytics?range=${state.analyticsRange}`);
+        if (res.ok) state.analytics = res.data;
+      } else if (r === "/leads") {
+        const p = new URLSearchParams();
+        if (state.leadFilters.status !== "All") p.set("status", state.leadFilters.status);
+        if (state.leadFilters.source !== "All") p.set("source", state.leadFilters.source);
+        if (state.leadFilters.priority !== "All") p.set("priority", state.leadFilters.priority);
+        if (state.leadFilters.search.trim()) p.set("search", state.leadFilters.search.trim());
+        const res = await api(`/api/leads?${p.toString()}`);
+        if (res.ok) state.leads = res.data.leads || [];
+      } else if (r.startsWith("/leads/")) {
+        const id = r.split("/leads/")[1];
+        const res = await api(`/api/leads/${encodeURIComponent(id)}`);
+        state.leadDetail = res.ok ? res.data : null;
+      } else if (r === "/calendar") {
+        const [aRes, lRes] = await Promise.all([api("/api/appointments"), api("/api/leads")]);
+        if (aRes.ok) state.appointments = aRes.data.appointments || [];
+        if (lRes.ok) state.leads = lRes.data.leads || [];
+      } else if (r === "/followups") {
+        const q = state.followUpFilter !== "All" ? `?status=${encodeURIComponent(state.followUpFilter)}` : "";
+        const [fRes, lRes] = await Promise.all([api(`/api/followups${q}`), api("/api/leads")]);
+        if (fRes.ok) state.followUps = fRes.data.followUps || [];
+        if (lRes.ok) state.leads = lRes.data.leads || [];
+      } else if (r === "/communications") {
+        const q = state.commChannel !== "All" ? `?channel=${encodeURIComponent(state.commChannel)}` : "";
+        const res = await api(`/api/communications${q}`);
+        if (res.ok) state.comms = res.data.communications || [];
+      } else if (r === "/analytics") {
+        const res = await api(`/api/analytics?range=${state.analyticsRange}`);
+        if (res.ok) state.analytics = res.data;
+      } else if (r === "/settings") {
+        const res = await api("/api/settings");
+        if (res.ok) {
+          state.settings = res.data.settings;
+          state.services = res.data.services || [];
+        }
+      }
+      render();
+    }
+
+    function renderShell(title, subtitle, bodyHtml) {
+      const navItems = [
+        { path: "/", label: "Dashboard" },
+        { path: "/leads", label: "Lead Inbox" },
+        { path: "/assistant", label: "AI Lead Assistant" },
+        { path: "/calendar", label: "Appointments" },
+        { path: "/followups", label: "Follow-ups" },
+        { path: "/communications", label: "Communications" },
+        { path: "/analytics", label: "Analytics" },
+        { path: "/settings", label: "Business Settings" },
+      ];
+      const navHtml = navItems
+        .map((n) => {
+          const active = n.path === "/" ? state.route === "/" : state.route.startsWith(n.path);
+          return `<button class="nav-item ${active ? "active" : ""}" onclick="navigate('${n.path}')">${n.label}</button>`;
+        })
+        .join("");
+
+      return `
+        <div class="app-layout">
+          <aside class="sidebar ${state.mobileNavOpen ? "open" : ""}">
+            <div class="sidebar-brand">
+              <div class="brand-badge">LR</div>
+              <div>
+                <div style="font-weight:650;font-size:14px;color:#fff;">LeadRescue AI</div>
+                <div style="font-size:11px;color:#94a3b8;">Summit Air Solutions</div>
+              </div>
+            </div>
+            <nav class="nav-list">${navHtml}</nav>
+            <div class="sidebar-footer">
+              <button class="btn" style="background:#1e293b;color:#e2e8f0;border-color:#334155;" onclick="navigate('/website')">Open Customer Website</button>
+              <div class="sim-banner">Simulation Mode Active · No real SMS or Emails sent</div>
+            </div>
+          </aside>
+          <div class="main-col">
+            <header class="topbar">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <button class="btn mobile-menu-btn" onclick="state.mobileNavOpen=!state.mobileNavOpen;render()">Menu</button>
+                <div>
+                  <h1>${esc(title)}</h1>
+                  ${subtitle ? `<p>${esc(subtitle)}</p>` : ""}
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="demo-pill"><span class="demo-pill-dot"></span>Interactive Demo Mode (Simulated AI)</span>
+                <button class="btn" style="padding:6px 11px;font-size:12px;" onclick="resetDemo()">Reset Demo</button>
+                <button class="btn btn-primary" onclick="navigate('/website')">Customer Site</button>
+              </div>
+            </header>
+            <main class="content">
+              ${state.feedback ? `<div class="alert alert-info">${esc(state.feedback)}</div>` : ""}
+              ${state.error ? `<div class="alert alert-error">${esc(state.error)}</div>` : ""}
+              ${bodyHtml}
+            </main>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDashboard() {
+      if (!state.analytics) return renderShell("Operations Dashboard", "Loading...", `<div class="card">Loading metrics...</div>`);
+      const { kpis, statusDistribution, leadsOverTime, upcomingAppointments, recentLeads, recentFollowUps } = state.analytics;
+      const maxDay = Math.max(1, ...leadsOverTime.map((d) => d.leads));
+      const barsHtml = leadsOverTime
+        .map((d) => {
+          const h = Math.max(d.leads > 0 ? 10 : 3, Math.round((d.leads / maxDay) * 115));
+          return `<div class="bar-col" title="${d.date}: ${d.leads} leads"><div class="bar-fill" style="height:${h}px"></div><span style="font-size:10px;color:#94a3b8;">${d.date.slice(5)}</span></div>`;
+        })
+        .join("");
+
+      const statusHtml = statusDistribution
+        .map((s) => {
+          const pct = kpis.totalLeads > 0 ? Math.round((s.count / kpis.totalLeads) * 100) : 0;
+          return `
+            <div style="margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+                <span>${esc(s.status)}</span><span style="color:#64748b;">${s.count} (${pct}%)</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const html = `
+        <div class="grid grid-5" style="margin-bottom:18px;">
+          <div class="card"><div class="kpi-label">Total Leads</div><div class="kpi-value">${kpis.totalLeads}</div><div class="kpi-sub">${kpis.newLeads} New · ${kpis.contactedLeads} Contacted</div></div>
+          <div class="card"><div class="kpi-label">Qualified Leads</div><div class="kpi-value">${kpis.qualifiedLeads}</div><div class="kpi-sub">${kpis.unconvertedLeads} Unconverted</div></div>
+          <div class="card"><div class="kpi-label">Booked Appts</div><div class="kpi-value">${kpis.appointmentsScheduled}</div><div class="kpi-sub">${kpis.bookedLeads} Leads booked</div></div>
+          <div class="card"><div class="kpi-label">Conversion Rate</div><div class="kpi-value">${kpis.conversionRate}%</div><div class="kpi-sub">Booked + Closed / Total</div></div>
+          <div class="card"><div class="kpi-label">Avg Response</div><div class="kpi-value">${kpis.avgResponseSeconds}s</div><div class="kpi-sub">${kpis.pendingFollowUps} Pending follow-ups</div></div>
+        </div>
+        <div class="grid grid-3" style="margin-bottom:18px;">
+          <div class="card" style="grid-column:span 2;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:14px;">Leads Over Time (14 Days)</strong>
+              <button class="btn" onclick="navigate('/analytics')">Full Analytics</button>
+            </div>
+            <div class="bar-chart">${barsHtml}</div>
+          </div>
+          <div class="card">
+            <strong style="font-size:14px;display:block;margin-bottom:12px;">Lead Status Distribution</strong>
+            ${statusHtml}
+          </div>
+        </div>
+        <div class="grid grid-3">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <strong style="font-size:14px;">Recent Leads</strong>
+              <button class="btn" onclick="navigate('/leads')">View All</button>
+            </div>
+            ${recentLeads.map((l) => `
+              <div onclick="navigate('/leads/${l.id}')" style="padding:8px 0;border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;justify-content:space-between;align-items:center;">
+                <div><div style="font-size:13px;font-weight:600;">${esc(l.customerName)}</div><div style="font-size:11px;color:#64748b;">${esc(l.serviceRequested)} · ${esc(l.zipCode || "—")}</div></div>
+                <span class="badge">${esc(l.status)}</span>
+              </div>
+            `).join("")}
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <strong style="font-size:14px;">Upcoming Appointments</strong>
+              <button class="btn" onclick="navigate('/calendar')">Calendar</button>
+            </div>
+            ${upcomingAppointments.length === 0 ? `<p style="font-size:12px;color:#64748b;">No upcoming appointments.</p>` : upcomingAppointments.map((a) => `
+              <div style="padding:8px 0;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;">
+                <div><div style="font-size:13px;font-weight:600;">${esc(a.leadName)}</div><div style="font-size:11px;color:#64748b;">${esc(a.serviceType)}</div></div>
+                <div style="text-align:right;font-size:11px;"><strong>${esc(a.appointmentDate)}</strong><div style="color:#64748b;">${esc(formatTime12h(a.startTime))} ET</div></div>
+              </div>
+            `).join("")}
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <strong style="font-size:14px;">Follow-up Activity</strong>
+              <button class="btn" onclick="navigate('/followups')">Manage</button>
+            </div>
+            ${recentFollowUps.map((f) => `
+              <div style="padding:8px 0;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;">
+                <div><div style="font-size:13px;font-weight:600;">${esc(f.leadName)}</div><div style="font-size:11px;color:#64748b;">${esc(f.followUpType)}</div></div>
+                <span class="badge badge-sky">${esc(f.status)}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+      return renderShell("Operations Dashboard", "Summit Air Solutions · America/New_York · Live Demo Metrics", html);
+    }
+
+    function renderLeadInbox() {
+      const statuses = ["All", "New", "Contacted", "Qualified", "Appointment Booked", "Closed", "Lost"];
+      const sources = ["All", "Website Form", "AI Chat Widget", "Phone Enquiry", "Google Business", "Referral", "Manual Entry"];
+      const rows = state.leads.length === 0
+        ? `<tr><td colspan="7" style="text-align:center;color:#64748b;padding:24px;">No leads match your filters.</td></tr>`
+        : state.leads.map((l) => `
+            <tr>
+              <td><a href="javascript:void(0)" onclick="navigate('/leads/${l.id}')" style="font-weight:600;color:#0284c7;">${esc(l.customerName)}</a><div style="font-size:11px;color:#64748b;">${esc(l.phone || l.email || "No contact")}</div></td>
+              <td><div>${esc(l.serviceRequested)}</div><div style="font-size:11px;color:#64748b;">ZIP: ${esc(l.zipCode || "—")} · Est. ${formatUsd(l.estimatedValueUsd)}</div></td>
+              <td>${esc(l.leadSource)}</td>
+              <td><span class="badge ${l.priority === "Urgent" ? "badge-red" : l.priority === "High" ? "badge-amber" : ""}">${esc(l.priority)}</span></td>
+              <td>
+                <select class="select" style="width:auto;padding:4px 8px;font-size:12px;" onchange="updateLeadStatus('${l.id}', this.value)">
+                  ${statuses.filter((s) => s !== "All").map((s) => `<option value="${s}" ${l.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                </select>
+              </td>
+              <td style="font-size:12px;color:#64748b;">${l.latestAppointment ? `${l.latestAppointment.appointmentDate} ${formatTime12h(l.latestAppointment.startTime)}` : "Not booked"}</td>
+              <td style="text-align:right;white-space:nowrap;">
+                <button class="btn" style="padding:4px 9px;font-size:12px;" onclick="navigate('/leads/${l.id}')">Open</button>
+                <button class="btn btn-danger" style="padding:4px 9px;font-size:12px;" onclick="deleteLead('${l.id}', '${esc(l.customerName)}')">Delete</button>
+              </td>
+            </tr>
+          `).join("");
+
+      const html = `
+        <div class="card" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;flex:1;">
+            <input id="lead-search" class="input" style="max-width:240px;" placeholder="Search name, email, ZIP..." value="${esc(state.leadFilters.search)}" oninput="state.leadFilters.search=this.value;loadRouteData()" />
+            <select class="select" style="max-width:170px;" onchange="state.leadFilters.status=this.value;loadRouteData()">
+              ${statuses.map((s) => `<option value="${s}" ${state.leadFilters.status === s ? "selected" : ""}>Status: ${s}</option>`).join("")}
+            </select>
+            <select class="select" style="max-width:170px;" onchange="state.leadFilters.source=this.value;loadRouteData()">
+              ${sources.map((s) => `<option value="${s}" ${state.leadFilters.source === s ? "selected" : ""}>Source: ${s}</option>`).join("")}
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="document.getElementById('new-lead-form').style.display='grid'">+ Add Demo Lead</button>
+        </div>
+
+        <form id="new-lead-form" class="card grid grid-3" style="display:none;margin-bottom:16px;" onsubmit="createManualLead(event)">
+          <input name="customerName" class="input" placeholder="Customer Name *" required />
+          <input name="email" type="email" class="input" placeholder="Email" />
+          <input name="phone" class="input" placeholder="Phone (e.g. 704-555-0192)" />
+          <input name="zipCode" class="input" placeholder="5-Digit ZIP (e.g. 28209)" />
+          <select name="serviceRequested" class="select">
+            <option>AC Repair & Diagnostics</option>
+            <option>Furnace & Heating Repair</option>
+            <option>Seasonal HVAC Tune-Up</option>
+            <option>New System Replacement Estimate</option>
+            <option>Smart Thermostat Installation</option>
+          </select>
+          <select name="priority" class="select">
+            <option>Medium</option><option>Low</option><option>High</option><option>Urgent</option>
+          </select>
+          <input name="issueDescription" class="input" style="grid-column:span 2;" placeholder="Issue description..." />
+          <button type="submit" class="btn btn-sky">Create Lead</button>
+        </form>
+
+        <div class="card" style="padding:0;overflow-x:auto;">
+          <table>
+            <thead><tr><th>Customer</th><th>Service & ZIP</th><th>Source</th><th>Priority</th><th>Status</th><th>Appointment</th><th style="text-align:right;">Actions</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+      return renderShell("Lead Inbox", "Search, filter, qualify, and manage incoming service leads", html);
+    }
+
+    function renderLeadDetail() {
+      const d = state.leadDetail;
+      if (!d || !d.lead) return renderShell("Lead Details", "", `<div class="card">Lead not found.</div>`);
+      const { lead, notes, appointments, followUps, communications } = d;
+      const tomorrow = new Date(Date.now() + 86400_000).toISOString().slice(0, 10);
+      const html = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <button class="btn" onclick="navigate('/leads')">← Back to Lead Inbox</button>
+          <button class="btn ${lead.optedOut ? "btn-danger" : ""}" onclick="toggleOptOut('${lead.id}', ${!lead.optedOut})">
+            ${lead.optedOut ? "Opted Out (Click to Restore)" : "Mark Opt-Out / Do Not Contact"}
+          </button>
+        </div>
+        <div class="grid grid-3">
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="card" style="font-size:13px;line-height:1.7;">
+              <strong style="font-size:14px;display:block;margin-bottom:8px;">Customer & Qualification</strong>
+              <div><strong>Email:</strong> ${esc(lead.email || "—")}</div>
+              <div><strong>Phone:</strong> ${esc(lead.phone || "—")}</div>
+              <div><strong>ZIP:</strong> ${esc(lead.zipCode || "—")} (${esc(lead.cityState || "Greater Charlotte, NC")})</div>
+              <div><strong>Service:</strong> ${esc(lead.serviceRequested)}</div>
+              <div><strong>Est. Job Value:</strong> ${formatUsd(lead.estimatedValueUsd)}</div>
+              <div><strong>Status:</strong> <span class="badge badge-sky">${esc(lead.status)}</span></div>
+              <div><strong>Score:</strong> ${lead.qualificationScore}/100</div>
+              <div><strong>SMS Consent:</strong> ${lead.smsConsent ? "Opted In (Simulated)" : "Email Only"}</div>
+              <div><strong>Issue:</strong> ${esc(lead.issueDescription || "—")}</div>
+            </div>
+            <form class="card" onsubmit="bookFromDetail(event, '${lead.id}', '${esc(lead.serviceRequested)}')">
+              <strong style="font-size:14px;display:block;margin-bottom:10px;">Book Appointment</strong>
+              <input name="appointmentDate" type="date" class="input" value="${tomorrow}" style="margin-bottom:8px;" required />
+              <input name="startTime" type="time" class="input" value="10:00" style="margin-bottom:10px;" required />
+              <button type="submit" class="btn btn-primary" style="width:100%;">Confirm Booking</button>
+            </form>
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <strong style="font-size:14px;">Follow-ups (${followUps.length})</strong>
+                <button class="btn" style="padding:4px 8px;font-size:11px;" onclick="scheduleFollowUpForLead('${lead.id}')">+ Schedule</button>
+              </div>
+              ${followUps.map((f) => `<div style="padding:8px;background:#f8fafc;border-radius:6px;margin-bottom:6px;font-size:12px;"><strong>${esc(f.followUpType)}</strong> · ${esc(f.status)}<div style="color:#64748b;">${esc(f.messageTemplate)}</div></div>`).join("")}
+            </div>
+          </div>
+          <div style="grid-column:span 2;display:flex;flex-direction:column;gap:16px;">
+            <form class="card" onsubmit="sendSimContact(event, '${lead.id}')">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+                <strong style="font-size:14px;">Contact Lead (Simulated AI Outreach)</strong>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <select name="channel" class="select" style="width:auto;padding:4px 8px;font-size:12px;">
+                    <option value="Email">Channel: Email (Simulated)</option>
+                    <option value="SMS" ${lead.smsConsent ? "selected" : ""}>Channel: SMS (Simulated)</option>
+                  </select>
+                  <button type="button" class="btn" style="padding:4px 10px;font-size:11px;" onclick="prefillAIOutreach('${esc(lead.customerName)}', '${esc(lead.serviceRequested)}', '${esc(lead.zipCode || "Charlotte")}')">Auto-fill AI Message</button>
+                </div>
+              </div>
+              <textarea id="lead-contact-msg" name="content" class="textarea" rows="2" placeholder="Write a simulated SMS or email message, or click Auto-fill AI Message..." style="margin-bottom:8px;" required></textarea>
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <label style="font-size:12px;color:#475569;"><input name="simulateReply" type="checkbox" checked /> Simulate realistic customer reply in timeline</label>
+                <button type="submit" class="btn btn-sky">Send Simulated Message</button>
+              </div>
+            </form>
+            <form class="card" onsubmit="addNoteToLead(event, '${lead.id}')">
+              <strong style="font-size:14px;display:block;margin-bottom:8px;">Internal Notes (${notes.length})</strong>
+              <div style="display:flex;gap:8px;margin-bottom:10px;">
+                <input name="content" class="input" placeholder="Add internal note..." required />
+                <button type="submit" class="btn btn-primary">Add Note</button>
+              </div>
+              ${notes.map((n) => `<div style="padding:8px 10px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;margin-bottom:6px;font-size:12px;"><strong>${esc(n.authorName)}</strong>: ${esc(n.content)}</div>`).join("")}
+            </form>
+            <div class="card">
+              <strong style="font-size:14px;display:block;margin-bottom:10px;">Communication Timeline</strong>
+              ${communications.map((c) => `
+                <div style="padding:10px;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:8px;font-size:12px;background:${c.direction === "Inbound" ? "#f0f9ff" : "#fff"};">
+                  <div style="display:flex;justify-content:space-between;font-weight:600;gap:8px;">
+                    <span>${esc(c.channel)} (${esc(c.direction)}) — ${esc(c.subject)}</span>
+                    <span class="badge ${c.deliveryStatus.includes("Blocked") ? "badge-red" : c.deliveryStatus.includes("Reply") ? "badge-green" : "badge-amber"}">${esc(c.deliveryStatus)}</span>
+                  </div>
+                  <div style="color:#475569;margin-top:4px;">${esc(c.content)}</div>
+                </div>
+              `).join("")}
+            </div>
+            <div class="card">
+              <strong style="font-size:14px;display:block;margin-bottom:8px;">Appointments (${appointments.length})</strong>
+              ${appointments.length === 0 ? `<div style="font-size:12px;color:#64748b;">No appointments yet.</div>` : appointments.map((a) => `
+                <div style="padding:10px;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:6px;display:flex;justify-content:space-between;font-size:12px;">
+                  <div><strong>${esc(a.serviceType)}</strong><div>${esc(a.appointmentDate)} · ${esc(formatTime12h(a.startTime))}–${esc(formatTime12h(a.endTime))} ET</div></div>
+                  <span class="badge badge-sky">${esc(a.status)}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+      return renderShell(lead.customerName, `${lead.serviceRequested} · Status: ${lead.status}`, html);
+    }
+
+    function renderAssistant() {
+      const msgsHtml = state.aiChat.messages
+        .map((m) => `<div class="msg-row ${m.role}"><div class="msg-bubble">${esc(m.content)}${m.engine ? `<div style="font-size:10px;opacity:0.7;margin-top:4px;">Engine: ${esc(m.engine)}</div>` : ""}</div></div>`)
+        .join("");
+      const typingHtml = state.aiChat.typing
+        ? `<div class="msg-row assistant"><div class="typing-bubble"><span class="typing-dots"><span></span><span></span><span></span></span><span>Summit Air AI is typing...</span></div></div>`
+        : "";
+      const slotsHtml = (state.aiChat.offeredSlots || []).length > 0
+        ? `<div class="prompt-chips" style="background:#f0f9ff;border-top:1px solid #bae6fd;">
+            <span style="font-size:11px;color:#0369a1;font-weight:600;align-self:center;">Quick pick slot:</span>
+            ${state.aiChat.offeredSlots.map((s, idx) => `<button type="button" class="prompt-chip" onclick="sendQuickAIMessage('${idx + 1}')">${idx + 1}) ${esc(s.displayLabel || (s.date + ' ' + formatTime12h(s.startTime)))}</button>`).join("")}
+          </div>`
+        : "";
+      const chipsHtml = `
+        <div class="prompt-chips">
+          ${QUICK_PROMPTS.map((p) => `<button type="button" class="prompt-chip" onclick="sendQuickAIMessage('${esc(p)}')">${esc(p)}</button>`).join("")}
+        </div>
+      `;
+      const fieldsHtml = Object.keys(state.aiChat.collectedFields).length === 0
+        ? `<div style="font-size:12px;color:#94a3b8;">No fields extracted yet.</div>`
+        : Object.entries(state.aiChat.collectedFields)
+            .map(([k, v]) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:12px;"><span style="color:#64748b;">${esc(k)}</span><strong>${esc(v)}</strong></div>`)
+            .join("");
+
+      const html = `
+        <div class="grid grid-3">
+          <div class="card chat-box" style="grid-column:span 2;padding:0;height:560px;">
+            <div style="padding:12px 16px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:14px;">Summit Air AI Receptionist (Simulated)</strong>
+              <button class="btn" onclick="resetAIChat()">New Session</button>
+            </div>
+            <div class="chat-messages" id="ai-chat-scroll">${msgsHtml}${typingHtml}</div>
+            ${slotsHtml}
+            ${chipsHtml}
+            <form onsubmit="sendAIMessage(event)" style="padding:12px;border-top:1px solid #e2e8f0;display:flex;gap:8px;">
+              <input id="ai-chat-input" class="input" placeholder="Try a quick prompt above or type: My furnace is broken in 28209, Alex Rivera, (704) 555-0199" required />
+              <button type="submit" class="btn btn-sky" ${state.aiChat.typing ? "disabled" : ""}>Send</button>
+            </form>
+          </div>
+          <div class="card">
+            <strong style="font-size:14px;display:block;margin-bottom:6px;">Qualification State</strong>
+            <p style="font-size:12px;color:#64748b;margin-top:0;">Collects service, ZIP, contact, urgency, and books real store slots in 12h AM/PM.</p>
+            ${fieldsHtml}
+          </div>
+        </div>
+      `;
+      return renderShell("AI Lead Assistant", "Interactive qualification, pricing & deterministic booking simulator", html);
+    }
+
+    function renderCalendar() {
+      const tomorrow = new Date(Date.now() + 86400_000).toISOString().slice(0, 10);
+      const html = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;gap:6px;">
+            <button class="btn ${state.apptView === "list" ? "btn-primary" : ""}" onclick="state.apptView='list';render()">List View</button>
+            <button class="btn ${state.apptView === "calendar" ? "btn-primary" : ""}" onclick="state.apptView='calendar';render()">Schedule Grid</button>
+          </div>
+          <span style="font-size:12px;color:#64748b;">Configured Timezone: America/New_York · Double-booking protection active</span>
+        </div>
+        <div class="grid grid-3">
+          <form class="card" style="height:fit-content;" onsubmit="bookCalendarAppt(event)">
+            <strong style="font-size:14px;display:block;margin-bottom:10px;">Book Appointment</strong>
+            <select name="leadId" class="select" style="margin-bottom:8px;">
+              ${state.leads.map((l) => `<option value="${l.id}">${esc(l.customerName)} (${esc(l.serviceRequested)})</option>`).join("")}
+            </select>
+            <input name="appointmentDate" type="date" class="input" value="${tomorrow}" style="margin-bottom:8px;" required />
+            <input name="startTime" type="time" class="input" value="10:00" style="margin-bottom:10px;" required />
+            <button type="submit" class="btn btn-primary" style="width:100%;">Schedule Appointment</button>
+          </form>
+          <div class="card" style="grid-column:span 2;">
+            ${state.appointments.map((a) => `
+              <div style="padding:12px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <div>
+                  <div style="font-size:14px;font-weight:600;">${esc(a.leadName)} — ${esc(a.serviceType)}</div>
+                  <div style="font-size:12px;color:#64748b;">${esc(a.appointmentDate)} · ${esc(formatTime12h(a.startTime))}–${esc(formatTime12h(a.endTime))} ET</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="badge badge-sky">${esc(a.status)}</span>
+                  <select class="select" style="width:auto;padding:4px 8px;font-size:12px;" onchange="updateApptStatus('${a.id}', this.value)">
+                    ${["Scheduled", "Confirmed", "Completed", "Cancelled", "No-show"].map((s) => `<option value="${s}" ${a.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+      return renderShell("Appointment Calendar", "Internal Demo Calendar (Google Calendar not connected)", html);
+    }
+
+    function renderFollowUps() {
+      const filters = ["All", "Pending", "Scheduled", "Completed", "Cancelled"];
+      const html = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${filters.map((f) => `<button class="btn ${state.followUpFilter === f ? "btn-primary" : ""}" onclick="state.followUpFilter='${f}';loadRouteData()">${f}</button>`).join("")}
+          </div>
+          <button class="btn btn-sky" onclick="runDemoFollowUp()">Run Demo Follow-up (All Due)</button>
+        </div>
+        <div class="grid grid-3">
+          <form class="card" style="height:fit-content;" onsubmit="createFollowUpTask(event)">
+            <strong style="font-size:14px;display:block;margin-bottom:10px;">Schedule Follow-up</strong>
+            <select name="leadId" class="select" style="margin-bottom:8px;">
+              ${state.leads.map((l) => `<option value="${l.id}">${esc(l.customerName)}</option>`).join("")}
+            </select>
+            <select name="followUpType" class="select" style="margin-bottom:8px;">
+              <option>Initial response</option><option>Lead follow-up</option><option>Appointment reminder</option><option>Post-appointment follow-up</option>
+            </select>
+            <select name="channel" class="select" style="margin-bottom:8px;">
+              <option value="Email (Simulated)">Email (Simulated)</option>
+              <option value="SMS (Simulated)">SMS (Simulated)</option>
+            </select>
+            <textarea name="messageTemplate" class="textarea" rows="3" placeholder="Optional custom message..." style="margin-bottom:10px;"></textarea>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Schedule Task</button>
+          </form>
+          <div style="grid-column:span 2;display:flex;flex-direction:column;gap:10px;">
+            ${state.followUps.map((f) => `
+              <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                <div style="flex:1;min-width:220px;">
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <strong>${esc(f.leadName)}</strong>
+                    <span class="badge">${esc(f.followUpType)}</span>
+                    <span class="badge badge-sky">${esc(f.status)}</span>
+                  </div>
+                  <div style="font-size:12px;color:#475569;margin-top:4px;">${esc(f.messageTemplate)}</div>
+                  <div style="font-size:11px;color:#94a3b8;margin-top:4px;">Due: ${new Date(f.dueAt).toLocaleString()} ${f.executionResult ? `· ${esc(f.executionResult)}` : ""}</div>
+                </div>
+                ${(f.status === "Pending" || f.status === "Scheduled") ? `
+                  <div style="display:flex;gap:6px;">
+                    <button class="btn btn-sky" onclick="runDemoFollowUp('${f.id}')">Run Demo</button>
+                    <button class="btn" onclick="setFollowUpStatus('${f.id}', 'Completed')">Complete</button>
+                    <button class="btn btn-danger" onclick="setFollowUpStatus('${f.id}', 'Cancelled')">Cancel</button>
+                  </div>` : ""}
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+      return renderShell("Follow-up Management", "Deterministic follow-up workflow with US opt-out enforcement", html);
+    }
+
+    function renderCommunications() {
+      const channels = ["All", "Email", "SMS", "AI Chat", "Internal Note"];
+      const html = `
+        <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;">
+          ${channels.map((c) => `<button class="btn ${state.commChannel === c ? "btn-primary" : ""}" onclick="state.commChannel='${c}';loadRouteData()">${c}</button>`).join("")}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${state.comms.map((c) => `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+                <div><strong>${esc(c.customerName)}</strong> <span class="badge">${esc(c.channel)}</span> <span style="font-size:12px;color:#64748b;">${esc(c.direction)}</span></div>
+                <div><span class="badge ${c.deliveryStatus.includes("Blocked") ? "badge-red" : c.deliveryStatus.includes("Reply") ? "badge-green" : "badge-amber"}">${esc(c.deliveryStatus)}</span> <span style="font-size:11px;color:#94a3b8;">${new Date(c.createdAt).toLocaleString("en-US")}</span></div>
+              </div>
+              <div style="font-size:12px;font-weight:600;color:#334155;">${esc(c.subject || "")}</div>
+              <div style="font-size:13px;color:#475569;margin-top:4px;">${esc(c.content)}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      return renderShell("Communication Center", "Simulated Demo Timeline · Email, SMS, AI Chat, and Internal Notes", html);
+    }
+
+    function renderAnalytics() {
+      if (!state.analytics) return renderShell("Analytics", "", `<div class="card">Loading analytics...</div>`);
+      const { kpis, sourceBreakdown } = state.analytics;
+      const html = `
+        <div style="display:flex;justify-content:flex-end;gap:6px;margin-bottom:14px;">
+          ${["7d", "30d", "90d", "all"].map((r) => `<button class="btn ${state.analyticsRange === r ? "btn-primary" : ""}" onclick="state.analyticsRange='${r}';loadRouteData()">${r === "all" ? "All Time" : "Last " + r}</button>`).join("")}
+        </div>
+        <div class="grid grid-4" style="margin-bottom:18px;">
+          <div class="card"><div class="kpi-label">Total Leads</div><div class="kpi-value">${kpis.totalLeads}</div></div>
+          <div class="card"><div class="kpi-label">Conversion Rate</div><div class="kpi-value">${kpis.conversionRate}%</div></div>
+          <div class="card"><div class="kpi-label">Follow-up Completion</div><div class="kpi-value">${kpis.followUpCompletionRate}%</div></div>
+          <div class="card"><div class="kpi-label">Avg First Response</div><div class="kpi-value">${kpis.avgResponseSeconds}s</div></div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <strong style="font-size:14px;display:block;margin-bottom:12px;">Lead Source Breakdown</strong>
+            ${(sourceBreakdown || []).map((s) => {
+              const pct = kpis.totalLeads > 0 ? Math.round((s.count / kpis.totalLeads) * 100) : 0;
+              return `<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>${esc(s.source)}</span><span>${s.count} (${pct}%)</span></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:#0284c7;"></div></div></div>`;
+            }).join("")}
+          </div>
+          <div class="card">
+            <strong style="font-size:14px;display:block;margin-bottom:12px;">Outcomes Summary</strong>
+            <div class="grid grid-2">
+              <div style="padding:12px;background:#f8fafc;border-radius:8px;"><div class="kpi-label">Bookings Scheduled</div><div class="kpi-value">${kpis.appointmentsScheduled}</div></div>
+              <div style="padding:12px;background:#f8fafc;border-radius:8px;"><div class="kpi-label">Appts Completed</div><div class="kpi-value">${kpis.appointmentsCompleted}</div></div>
+              <div style="padding:12px;background:#f8fafc;border-radius:8px;"><div class="kpi-label">Lost Leads</div><div class="kpi-value">${kpis.lostLeads}</div></div>
+              <div style="padding:12px;background:#f8fafc;border-radius:8px;"><div class="kpi-label">Completed Follow-ups</div><div class="kpi-value">${kpis.completedFollowUps}</div></div>
+            </div>
+          </div>
+        </div>
+      `;
+      return renderShell("Analytics", "Derived directly from persisted application data", html);
+    }
+
+    function renderSettings() {
+      const s = state.settings;
+      if (!s) return renderShell("Business Settings", "", `<div class="card">Loading settings...</div>`);
+      const html = `
+        <form class="card" style="margin-bottom:16px;" onsubmit="saveSettings(event)">
+          <div class="grid grid-2" style="margin-bottom:12px;">
+            <div><label class="kpi-label">Business Name</label><input name="businessName" class="input" value="${esc(s.businessName)}" required /></div>
+            <div><label class="kpi-label">Business Email</label><input name="businessEmail" class="input" value="${esc(s.businessEmail)}" required /></div>
+            <div><label class="kpi-label">Business Phone</label><input name="businessPhone" class="input" value="${esc(s.businessPhone)}" required /></div>
+            <div><label class="kpi-label">Business Address</label><input name="businessAddress" class="input" value="${esc(s.businessAddress)}" required /></div>
+            <div>
+              <label class="kpi-label">Timezone</label>
+              <select name="timezone" class="select">
+                ${["America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles"].map((tz) => `<option value="${tz}" ${s.timezone === tz ? "selected" : ""}>${tz}</option>`).join("")}
+              </select>
+            </div>
+            <div><label class="kpi-label">Appointment Duration (Minutes)</label><input name="appointmentDurationMinutes" type="number" min="15" max="240" class="input" value="${s.appointmentDurationMinutes}" required /></div>
+          </div>
+          <div style="margin-bottom:12px;">
+            <label class="kpi-label">Service ZIP Codes (comma-separated)</label>
+            <input name="serviceZipCodes" class="input" value="${esc((s.serviceZipCodes || []).join(", "))}" />
+          </div>
+          <div style="margin-bottom:12px;">
+            <label class="kpi-label">AI Assistant Instructions</label>
+            <textarea name="aiInstructions" class="textarea" rows="3">${esc(s.aiInstructions)}</textarea>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <label style="font-size:13px;"><input name="demoMode" type="checkbox" ${s.demoMode ? "checked" : ""} /> Demo Simulation Mode Active</label>
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+          </div>
+        </form>
+        <div class="card" style="background:#fffbeb;border-color:#fde68a;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <strong style="font-size:14px;color:#78350f;">Reset Demo Environment</strong>
+            <div style="font-size:12px;color:#92400e;">Restores all 18 fictional leads, appointments, follow-ups, and settings to the initial Summit Air Solutions baseline.</div>
+          </div>
+          <button class="btn btn-amber" onclick="resetDemo()">Reset Demo Data</button>
+        </div>
+      `;
+      return renderShell("Business Settings", "Configure business profile, service ZIP codes, hours, and demo mode", html);
+    }
+
+    function renderWebsite() {
+      const chatMsgs = state.websiteChat.messages
+        .map((m) => `<div class="msg-row ${m.role}"><div class="msg-bubble">${esc(m.content)}</div></div>`)
+        .join("");
+      const webTypingHtml = state.websiteChat.typing
+        ? `<div class="msg-row assistant"><div class="typing-bubble"><span class="typing-dots"><span></span><span></span><span></span></span><span>Summit Air AI is typing...</span></div></div>`
+        : "";
+      const webSlotsHtml = (state.websiteChat.offeredSlots || []).length > 0
+        ? `<div class="prompt-chips" style="background:#f0f9ff;border-top:1px solid #bae6fd;">
+            ${state.websiteChat.offeredSlots.map((s, idx) => `<button type="button" class="prompt-chip" onclick="sendQuickWebsiteChat('${idx + 1}')">${idx + 1}) ${esc(s.displayLabel || (s.date + ' ' + formatTime12h(s.startTime)))}</button>`).join("")}
+          </div>`
+        : "";
+      const webChipsHtml = `
+        <div class="prompt-chips">
+          ${QUICK_PROMPTS.map((p) => `<button type="button" class="prompt-chip" onclick="sendQuickWebsiteChat('${esc(p)}')">${esc(p)}</button>`).join("")}
+        </div>
+      `;
+
+      return `
+        <div style="background:#fff;min-height:100vh;">
+          <div style="background:#fffbeb;border-bottom:1px solid #fde68a;padding:8px 20px;font-size:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span>Customer-Facing Demo Website · Summit Air Solutions · <span class="demo-pill" style="padding:2px 8px;font-size:11px;"><span class="demo-pill-dot"></span>Interactive Demo Mode (Simulated AI)</span></span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="btn" style="padding:4px 10px;font-size:12px;" onclick="resetDemo()">Reset Demo</button>
+              <button class="btn btn-primary" style="padding:4px 10px;font-size:12px;" onclick="navigate('/')">Go to LeadRescue AI Dashboard →</button>
+            </div>
+          </div>
+          <header style="border-bottom:1px solid #e2e8f0;padding:16px 20px;">
+            <div class="website-container" style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-size:18px;font-weight:700;color:#0b1324;">Summit Air Solutions</div>
+                <div style="font-size:12px;color:#64748b;">Heating · Cooling · Indoor Air Quality · Charlotte, NC</div>
+              </div>
+              <div style="font-size:13px;font-weight:600;">+1 (704) 555-0190</div>
+            </div>
+          </header>
+          <section class="website-hero">
+            <div class="website-container grid grid-2" style="align-items:center;gap:32px;">
+              <div>
+                <span class="badge badge-sky" style="margin-bottom:12px;">Licensed & Insured HVAC Specialists</span>
+                <h1 style="font-size:32px;margin:0 0 12px;line-height:1.2;">Fast, Reliable Heating & Cooling Service Across Greater Charlotte</h1>
+                <p style="color:#cbd5e1;font-size:14px;line-height:1.6;">Submit a service enquiry or chat with our instant scheduling assistant to check availability in your ZIP code.</p>
+                <div style="margin-top:18px;display:flex;gap:10px;">
+                  <button class="btn btn-sky" onclick="state.websiteChat.open=true;render()">Chat with AI Assistant</button>
+                </div>
+              </div>
+              <div class="card" style="color:#0f172a;">
+                <h2 style="margin:0 0 4px;font-size:18px;">Request HVAC Service</h2>
+                <p style="margin:0 0 14px;font-size:12px;color:#64748b;">Creates a live demo lead in LeadRescue AI</p>
+                ${state.error ? `<div class="alert alert-error">${esc(state.error)}</div>` : ""}
+                ${state.websiteSubmittedLead ? `
+                  <div class="alert alert-info">
+                    <strong>Enquiry Received!</strong> Thank you, ${esc(state.websiteSubmittedLead.customerName)}.
+                    <div style="margin-top:8px;">
+                      <button class="btn btn-primary" onclick="navigate('/leads/${state.websiteSubmittedLead.id}')">View Lead in Dashboard</button>
+                      <button class="btn" onclick="state.websiteSubmittedLead=null;render()">Submit Another</button>
+                    </div>
+                  </div>
+                ` : `
+                  <form onsubmit="submitWebsiteEnquiry(event)" class="grid grid-2" style="gap:10px;">
+                    <input name="customerName" class="input" placeholder="Full Name *" required />
+                    <input name="zipCode" class="input" placeholder="5-Digit ZIP *" required />
+                    <input name="email" type="email" class="input" placeholder="Email *" required />
+                    <input name="phone" class="input" placeholder="Phone *" required />
+                    <select name="serviceRequested" class="select">
+                      <option>AC Repair & Diagnostics</option>
+                      <option>Furnace & Heating Repair</option>
+                      <option>Seasonal HVAC Tune-Up</option>
+                      <option>New System Replacement Estimate</option>
+                      <option>Smart Thermostat Installation</option>
+                    </select>
+                    <input name="preferredAppointmentTime" class="input" placeholder="Preferred Time" value="Tomorrow Morning" />
+                    <textarea name="issueDescription" class="textarea" rows="2" placeholder="Describe your HVAC issue..." style="grid-column:span 2;"></textarea>
+                    <label style="grid-column:span 2;font-size:11px;color:#475569;"><input name="emailConsent" type="checkbox" checked /> I consent to simulated email updates (SMS disabled in Demo Mode).</label>
+                    <button type="submit" class="btn btn-primary" style="grid-column:span 2;">Submit Service Request</button>
+                  </form>
+                `}
+              </div>
+            </div>
+          </section>
+          <section class="website-container" style="padding:36px 20px;">
+            <div class="grid grid-3">
+              <div class="card"><strong>AC & Heat Pump Repair</strong><p style="font-size:13px;color:#64748b;">$89 diagnostic fee (waived with repair). Full diagnostics for central cooling & heat pumps.</p></div>
+              <div class="card"><strong>Furnace & Heating Service</strong><p style="font-size:13px;color:#64748b;">24/7 emergency dispatch for gas furnaces, electric heat strips, and blowers.</p></div>
+              <div class="card"><strong>Seasonal Tune-Ups & Quotes</strong><p style="font-size:13px;color:#64748b;">$129 21-point seasonal tune-ups & FREE in-home system replacement quotes.</p></div>
+            </div>
+          </section>
+          ${!state.websiteChat.open ? `
+            <button class="btn btn-primary chat-widget-fab" onclick="state.websiteChat.open=true;render()">Chat with Summit Air</button>
+          ` : `
+            <div class="chat-widget-box">
+              <div style="padding:12px 14px;background:#0b1324;color:#fff;border-radius:14px 14px 0 0;display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:13px;">Summit Air AI Assistant (24/7)</strong>
+                <button style="background:none;border:none;color:#fff;cursor:pointer;" onclick="state.websiteChat.open=false;render()">✕</button>
+              </div>
+              <div class="chat-messages" id="web-chat-scroll">${chatMsgs}${webTypingHtml}</div>
+              ${webSlotsHtml}
+              ${webChipsHtml}
+              <form onsubmit="sendWebsiteChat(event)" style="padding:10px;border-top:1px solid #e2e8f0;display:flex;gap:6px;">
+                <input id="web-chat-input" class="input" placeholder="Type your message..." required />
+                <button type="submit" class="btn btn-sky" ${state.websiteChat.typing ? "disabled" : ""}>Send</button>
+              </form>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById("root");
+      const r = state.route;
+      if (r === "/website") root.innerHTML = renderWebsite();
+      else if (r === "/") root.innerHTML = renderDashboard();
+      else if (r === "/leads") root.innerHTML = renderLeadInbox();
+      else if (r.startsWith("/leads/")) root.innerHTML = renderLeadDetail();
+      else if (r === "/assistant") root.innerHTML = renderAssistant();
+      else if (r === "/calendar") root.innerHTML = renderCalendar();
+      else if (r === "/followups") root.innerHTML = renderFollowUps();
+      else if (r === "/communications") root.innerHTML = renderCommunications();
+      else if (r === "/analytics") root.innerHTML = renderAnalytics();
+      else if (r === "/settings") root.innerHTML = renderSettings();
+      else root.innerHTML = renderDashboard();
+
+      const aiScroll = document.getElementById("ai-chat-scroll");
+      if (aiScroll) aiScroll.scrollTop = aiScroll.scrollHeight;
+      const webScroll = document.getElementById("web-chat-scroll");
+      if (webScroll) webScroll.scrollTop = webScroll.scrollHeight;
+    }
+
+    function sleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    // Event handlers
+    async function createManualLead(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const body = Object.fromEntries(fd.entries());
+      body.leadSource = "Manual Entry";
+      body.emailConsent = true;
+      const res = await api("/api/leads", { method: "POST", body: JSON.stringify(body) });
+      if (!res.ok) { state.error = res.data.error; render(); return; }
+      state.feedback = "Demo lead created.";
+      await loadRouteData();
+    }
+    async function updateLeadStatus(id, status) {
+      await api(`/api/leads/${id}`, { method: "PATCH", body: JSON.stringify({ status }) });
+      state.feedback = "Lead status updated.";
+      await loadRouteData();
+    }
+    async function deleteLead(id, name) {
+      if (!confirm(`Delete demo lead "${name}"?`)) return;
+      await api(`/api/leads/${id}`, { method: "DELETE" });
+      state.feedback = `Deleted lead ${name}.`;
+      await loadRouteData();
+    }
+    async function toggleOptOut(id, optedOut) {
+      await api(`/api/leads/${id}`, { method: "PATCH", body: JSON.stringify({ optedOut }) });
+      await loadRouteData();
+    }
+    async function addNoteToLead(e, id) {
+      e.preventDefault();
+      const content = new FormData(e.target).get("content");
+      await api(`/api/leads/${id}`, { method: "POST", body: JSON.stringify({ action: "note", content }) });
+      await loadRouteData();
+    }
+    function prefillAIOutreach(name, service, zip) {
+      const el = document.getElementById("lead-contact-msg");
+      if (el) {
+        el.value = `Hi ${name}, Summit Air Solutions here! Following up on your ${service} request in ZIP ${zip}. We have open technician slots tomorrow at 9:00 AM or 1:00 PM ET—would you like us to reserve one?`;
+      }
+    }
+    async function sendSimContact(e, id) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const channel = fd.get("channel") || "Email";
+      const content = fd.get("content");
+      const simulateReply = fd.get("simulateReply") === "on";
+      const res = await api(`/api/leads/${id}`, {
+        method: "POST",
+        body: JSON.stringify({ action: "contact", channel, content, simulateReply }),
+      });
+      state.feedback = res.ok
+        ? `Simulated ${channel} sent${res.data.simulatedReply ? " + customer reply logged" : ""}.`
+        : null;
+      state.error = res.ok ? null : res.data.error;
+      await loadRouteData();
+    }
+    async function bookFromDetail(e, leadId, serviceType) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await api("/api/appointments", {
+        method: "POST",
+        body: JSON.stringify({ leadId, serviceType, appointmentDate: fd.get("appointmentDate"), startTime: fd.get("startTime") }),
+      });
+      state.feedback = res.ok ? "Appointment booked." : null;
+      state.error = res.ok ? null : res.data.error;
+      await loadRouteData();
+    }
+    async function scheduleFollowUpForLead(leadId) {
+      const res = await api("/api/followups", { method: "POST", body: JSON.stringify({ leadId, followUpType: "Lead follow-up", channel: "Email (Simulated)" }) });
+      state.feedback = res.ok ? "Follow-up scheduled." : null;
+      state.error = res.ok ? null : res.data.error;
+      await loadRouteData();
+    }
+    async function runAITurn(text) {
+      if (!text || state.aiChat.typing) return;
+      state.aiChat.messages.push({ role: "customer", content: text });
+      state.aiChat.typing = true;
+      render();
+      const startedAt = Date.now();
+      const res = await api("/api/ai/chat", {
+        method: "POST",
+        body: JSON.stringify({ conversationId: state.aiChat.conversationId, message: text }),
+      });
+      const delayTarget = 650 + Math.floor(Math.random() * 250);
+      const remaining = Math.max(0, delayTarget - (Date.now() - startedAt));
+      if (remaining > 0) await sleep(remaining);
+      state.aiChat.typing = false;
+      if (res.data.conversationId) state.aiChat.conversationId = res.data.conversationId;
+      if (res.data.collectedFields) state.aiChat.collectedFields = res.data.collectedFields;
+      state.aiChat.offeredSlots = res.data.bookedAppointment ? [] : (res.data.offeredSlots || []);
+      state.aiChat.messages.push({ role: "assistant", content: res.data.reply || res.data.error, engine: res.data.engine });
+      render();
+    }
+    async function sendAIMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById("ai-chat-input");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      await runAITurn(text);
+    }
+    async function sendQuickAIMessage(text) {
+      await runAITurn(text);
+    }
+    function resetAIChat() {
+      state.aiChat = {
+        conversationId: null,
+        collectedFields: {},
+        offeredSlots: [],
+        typing: false,
+        messages: [{ role: "assistant", content: "Started a fresh simulated customer session. How can Summit Air Solutions help you today?", engine: "simulated_fallback" }],
+      };
+      render();
+    }
+    async function bookCalendarAppt(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await api("/api/appointments", { method: "POST", body: JSON.stringify(Object.fromEntries(fd.entries())) });
+      state.feedback = res.ok ? "Appointment scheduled." : null;
+      state.error = res.ok ? null : res.data.error;
+      await loadRouteData();
+    }
+    async function updateApptStatus(id, status) {
+      await api("/api/appointments", { method: "PATCH", body: JSON.stringify({ id, status }) });
+      await loadRouteData();
+    }
+    async function createFollowUpTask(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const body = Object.fromEntries(fd.entries());
+      if (!body.channel) body.channel = "Email (Simulated)";
+      const res = await api("/api/followups", { method: "POST", body: JSON.stringify(body) });
+      state.feedback = res.ok ? "Follow-up scheduled." : null;
+      state.error = res.ok ? null : res.data.error;
+      await loadRouteData();
+    }
+    async function runDemoFollowUp(id) {
+      const res = await api("/api/followups", { method: "POST", body: JSON.stringify({ action: "run_demo", followUpId: id || null, simulateReply: true }) });
+      const sent = (res.data.executed || []).filter((x) => x.outcome === "simulated_sent").length;
+      const replies = (res.data.executed || []).filter((x) => x.simulatedReply).length;
+      state.feedback = res.ok ? `Executed ${res.data.executed.length} follow-up(s) (${sent} sent, ${replies} simulated customer replies logged).` : null;
+      state.error = res.ok ? null : res.data.error;
+      await loadRouteData();
+    }
+    async function setFollowUpStatus(id, status) {
+      await api("/api/followups", { method: "PATCH", body: JSON.stringify({ id, status }) });
+      await loadRouteData();
+    }
+    async function saveSettings(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const body = {
+        businessName: fd.get("businessName"),
+        businessEmail: fd.get("businessEmail"),
+        businessPhone: fd.get("businessPhone"),
+        businessAddress: fd.get("businessAddress"),
+        timezone: fd.get("timezone"),
+        appointmentDurationMinutes: Number(fd.get("appointmentDurationMinutes")),
+        serviceZipCodes: String(fd.get("serviceZipCodes") || "").split(",").map((z) => z.trim()).filter((z) => /^\d{5}$/.test(z)),
+        aiInstructions: fd.get("aiInstructions"),
+        demoMode: fd.get("demoMode") === "on",
+      };
+      const res = await api("/api/settings", { method: "PATCH", body: JSON.stringify(body) });
+      state.feedback = res.ok ? "Business settings saved and persisted." : null;
+      state.error = res.ok ? null : res.data.error;
+      await loadRouteData();
+    }
+    async function resetDemo() {
+      const res = await api("/api/demo/reset", { method: "POST" });
+      state.aiChat = {
+        conversationId: null,
+        collectedFields: {},
+        offeredSlots: [],
+        typing: false,
+        messages: [{ role: "assistant", content: "Demo reset! How can Summit Air Solutions help you today?", engine: "simulated_fallback" }],
+      };
+      state.websiteChat = {
+        open: state.websiteChat.open,
+        conversationId: null,
+        offeredSlots: [],
+        typing: false,
+        messages: [{ role: "assistant", content: "Hi! Welcome to Summit Air Solutions. Need AC/heating repair, a $129 tune-up, or to book a tech tomorrow? Try a quick prompt below!" }],
+      };
+      state.websiteSubmittedLead = null;
+      state.feedback = res.data.message || "Demo data reset.";
+      await loadRouteData();
+    }
+    async function submitWebsiteEnquiry(e) {
+      e.preventDefault();
+      state.error = null;
+      const fd = new FormData(e.target);
+      const body = Object.fromEntries(fd.entries());
+      body.emailConsent = fd.get("emailConsent") === "on";
+      body.leadSource = "Website Form";
+      body.allowDuplicate = true;
+      const res = await api("/api/leads", { method: "POST", body: JSON.stringify(body) });
+      if (!res.ok) { state.error = res.data.error; render(); return; }
+      state.websiteSubmittedLead = res.data.lead;
+      render();
+    }
+    async function runWebsiteChatTurn(text) {
+      if (!text || state.websiteChat.typing) return;
+      state.websiteChat.messages.push({ role: "customer", content: text });
+      state.websiteChat.typing = true;
+      render();
+      const startedAt = Date.now();
+      const res = await api("/api/ai/chat", {
+        method: "POST",
+        body: JSON.stringify({ conversationId: state.websiteChat.conversationId, message: text }),
+      });
+      const delayTarget = 650 + Math.floor(Math.random() * 250);
+      const remaining = Math.max(0, delayTarget - (Date.now() - startedAt));
+      if (remaining > 0) await sleep(remaining);
+      state.websiteChat.typing = false;
+      if (res.data.conversationId) state.websiteChat.conversationId = res.data.conversationId;
+      state.websiteChat.offeredSlots = res.data.bookedAppointment ? [] : (res.data.offeredSlots || []);
+      state.websiteChat.messages.push({ role: "assistant", content: res.data.reply || res.data.error });
+      render();
+    }
+    async function sendWebsiteChat(e) {
+      e.preventDefault();
+      const input = document.getElementById("web-chat-input");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      await runWebsiteChatTurn(text);
+    }
+    async function sendQuickWebsiteChat(text) {
+      await runWebsiteChatTurn(text);
+    }
+
+    loadRouteData();
+  </script>
+</body>
+</html>
