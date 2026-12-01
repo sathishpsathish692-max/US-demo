@@ -3,12 +3,17 @@
  * Mirrors the Supabase PostgreSQL schema for zero-dependency offline demo & testing.
  */
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { createInitialSeedData, DEFAULT_ORG_ID } from "./seed-data.mjs";
 import { formatUSPhone } from "./validation.mjs";
 
-const DEFAULT_DB_PATH = process.env.DEMO_DB_PATH || path.join(process.cwd(), "data", "demo-db.json");
+const DEFAULT_DB_PATH =
+  process.env.DEMO_DB_PATH ||
+  (process.env.VERCEL
+    ? path.join(os.tmpdir(), "leadrescue-demo-db.json")
+    : path.join(process.cwd(), "data", "demo-db.json"));
 
 export function generateId(prefix) {
   return `${prefix}_${crypto.randomBytes(5).toString("hex")}`;
@@ -395,10 +400,9 @@ export class DemoStore {
   }
 }
 
-let sharedStore = null;
 export function getStore() {
-  if (!sharedStore) {
-    sharedStore = new DemoStore();
+  if (!globalThis.__leadrescueSharedStore) {
+    globalThis.__leadrescueSharedStore = new DemoStore();
   }
-  return sharedStore;
+  return globalThis.__leadrescueSharedStore;
 }
