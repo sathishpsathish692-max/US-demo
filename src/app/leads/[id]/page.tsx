@@ -4,12 +4,26 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import AppShell from "@/components/AppShell";
-import { ArrowLeft, CalendarPlus, Mail, StickyNote, Repeat, ShieldAlert } from "lucide-react";
+import { CardSkeleton, DeliveryStatusBadge, LeadStatusBadge, PriorityBadge } from "@/components/StatusBadges";
+import { useToast } from "@/components/ToastProvider";
+import {
+  ArrowLeft,
+  CalendarPlus,
+  Mail,
+  StickyNote,
+  Repeat,
+  ShieldAlert,
+  Sparkles,
+  Phone,
+  MapPin,
+} from "lucide-react";
 import { formatTime12h, formatUsd } from "@/lib/format-us";
 
 export default function LeadDetailPage() {
   const params = useParams<{ id: string }>();
   const leadId = params.id;
+  const { pushToast } = useToast();
+
   const [detail, setDetail] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [noteText, setNoteText] = useState("");
@@ -18,7 +32,8 @@ export default function LeadDetailPage() {
   const [simulateReply, setSimulateReply] = useState(true);
   const [apptDate, setApptDate] = useState("");
   const [apptTime, setApptTime] = useState("10:00");
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [availableSlots, setAvailableSlots] = useState<{ startTime: string; endTime: string }[]>([]);
+  const [feedback, setFeedback] = useState<{ kind: "info" | "error"; text: string } | null>(null);
 
   const loadDetail = useCallback(() => {
     fetch(`/api/leads/${leadId}`)
@@ -33,16 +48,27 @@ export default function LeadDetailPage() {
     setApptDate(tomorrow);
   }, [loadDetail]);
 
+  useEffect(() => {
+    if (!apptDate) return;
+    fetch(`/api/appointments?slots=1&date=${encodeURIComponent(apptDate)}`)
+      .then((r) => r.json())
+      .then((d) => setAvailableSlots(d.slots || []))
+      .catch(() => setAvailableSlots([]));
+  }, [apptDate]);
+
   async function addNote(e: React.FormEvent) {
     e.preventDefault();
     if (!noteText.trim()) return;
-    await fetch(`/api/leads/${leadId}`, {
+    const res = await fetch(`/api/leads/${leadId}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "note", content: noteText }),
     });
-    setNoteText("");
-    loadDetail();
+    if (res.ok) {
+      setNoteText("");
+      pushToast({ kind: "success", title: "Note Added", description: "Saved to dispatcher log." });
+      loadDetail();
+    }
   }
 
   async function sendSimulatedContact(e: React.FormEvent) {
@@ -59,11 +85,15 @@ export default function LeadDetailPage() {
       }),
     });
     const d = await res.json();
-    setFeedback(
-      res.ok
-        ? `Simulated ${contactChannel} sent${d.simulatedReply ? " + customer reply logged" : ""}.`
-        : d.error
-    );
+    const text = res.ok
+      ? `Simulated ${contactChannel} dispatched${d.simulatedReply ? " + customer reply logged" : ""}.`
+      : d.error;
+    setFeedback({ kind: res.ok ? "info" : "error", text });
+    pushToast({
+      kind: res.ok ? "success" : "warning",
+      title: res.ok ? `Simulated ${contactChannel} Sent` : `${contactChannel} Blocked`,
+      description: text,
+    });
     if (res.ok) setContactMsg("");
     loadDetail();
   }
@@ -90,7 +120,13 @@ export default function LeadDetailPage() {
       }),
     });
     const d = await res.json();
-    setFeedback(res.ok ? `Appointment booked for ${apptDate} at ${formatTime12h(apptTime)} ET.` : d.error);
+    const msg = res.ok ? `Appointment booked for ${apptDate} at ${formatTime12h(apptTime)} ET.` : d.error;
+    setFeedback({ kind: res.ok ? "info" : "error", text: msg });
+    pushToast({
+      kind: res.ok ? "success" : "error",
+      title: res.ok ? "Appointment Confirmed" : "Booking Conflict",
+      description: msg,
+    });
     loadDetail();
   }
 
@@ -106,24 +142,58 @@ export default function LeadDetailPage() {
       }),
     });
     const d = await res.json();
-    setFeedback(res.ok ? "Follow-up task scheduled." : d.error);
+    if (res.ok) {
+      pushToast({ kind: "success", title: "Follow-up Scheduled", description: "Added to pending queue." });
+    } else {
+      setFeedback({ kind: "error", text: d.error });
+    }
     loadDetail();
   }
 
   async function toggleOptOut() {
-    await fetch(`/api/leads/${leadId}`, {
+    const res = await fetch(`/api/leads/${leadId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ optedOut: !detail.lead.optedOut }),
     });
+    if (res.ok) {
+      pushToast({
+        kind: "info",
+        title: detail.lead.optedOut ? "Contact Restored" : "Marked Opted Out",
+        description: detail.lead.optedOut
+          ? "Simulated outreach unlocked."
+          : "Pending follow-ups cancelled; TCPA/DNC guard active.",
+      });
+      loadDetail();
+    }
+  }
+
+  async function updateStatus(nextStatus: string) {
+    await fetch(`/api/leads/${leadId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: nextStatus }),
+    });
     loadDetail();
   }
 
-  if (loading || !detail?.lead) {
+  if (loading) {
     return (
-      <AppShell title="Lead Details">
-        <div className="p-6 bg-white rounded-xl border border-slate-200 text-sm text-slate-500">
-          {loading ? "Loading lead details..." : "Lead not found."}
+      <AppShell title="Lead Profile">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <CardSkeleton rows={5} />
+          <div className="lg:col-span-2"><CardSkeleton rows={6} /></div>
+        </div>
+      </AppShell>
+    );
+  }
+
+  if (!detail?.lead) {
+    return (
+      <AppShell title="Lead Not Found">
+        <div className="saas-card p-6 text-sm text-slate-300 flex items-center justify-between">
+          <span>This demo lead could not be found.</span>
+          <Link href="/leads" className="saas-btn-secondary text-xs">Back to Lead Inbox</Link>
         </div>
       </AppShell>
     );
@@ -132,183 +202,268 @@ export default function LeadDetailPage() {
   const { lead, notes, appointments, followUps, communications, messages } = detail;
 
   return (
-    <AppShell title={lead.customerName} subtitle={`${lead.serviceRequested} · Status: ${lead.status}`}>
+    <AppShell
+      title={lead.customerName}
+      subtitle={`${lead.serviceRequested} · Est. ${formatUsd(lead.estimatedValueUsd)} · Score ${lead.qualificationScore}/100`}
+      onDemoReset={loadDetail}
+      actions={
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={lead.status}
+            onChange={(e) => updateStatus(e.target.value)}
+            className="saas-input w-auto py-1.5 text-xs"
+          >
+            {["New", "Contacted", "Qualified", "Appointment Booked", "Closed", "Lost"].map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={toggleOptOut}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+              lead.optedOut
+                ? "bg-rose-500/15 text-rose-200 border-rose-500/35 hover:bg-rose-500/25"
+                : "bg-slate-900 text-slate-300 border-slate-700 hover:text-white"
+            }`}
+          >
+            <ShieldAlert className="w-3.5 h-3.5" />
+            {lead.optedOut ? "Opted Out (Restore)" : "Opt-Out / DNC"}
+          </button>
+        </div>
+      }
+    >
       <div className="mb-4 flex items-center justify-between">
-        <Link href="/leads" className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-slate-900">
+        <Link href="/leads" className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-cyan-300">
           <ArrowLeft className="w-4 h-4" /> Back to Lead Inbox
         </Link>
-        <button
-          onClick={toggleOptOut}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border ${
-            lead.optedOut ? "bg-red-50 text-red-700 border-red-200" : "bg-white text-slate-700 border-slate-200"
-          }`}
-        >
-          <ShieldAlert className="w-3.5 h-3.5" />
-          {lead.optedOut ? "Opted Out (Click to Restore)" : "Mark Opt-Out / Do Not Contact"}
-        </button>
+        <div className="flex items-center gap-2">
+          <PriorityBadge priority={lead.priority} />
+          <LeadStatusBadge status={lead.status} />
+        </div>
       </div>
 
       {feedback && (
-        <div className="mb-4 p-3 rounded-lg bg-sky-50 border border-sky-200 text-sky-900 text-sm">{feedback}</div>
+        <div
+          className={`mb-4 p-3 rounded-xl border text-xs ${
+            feedback.kind === "error"
+              ? "bg-rose-500/10 border-rose-500/35 text-rose-200"
+              : "bg-cyan-500/10 border-cyan-400/30 text-cyan-200"
+          }`}
+        >
+          {feedback.text}
+        </div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Column */}
         <div className="space-y-6">
-          <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-2 text-sm">
-            <h2 className="font-semibold text-slate-900 mb-2">Customer & Qualification</h2>
-            <div><span className="text-slate-500">Email:</span> {lead.email || "—"}</div>
-            <div><span className="text-slate-500">Phone:</span> {lead.phone || "—"}</div>
-            <div><span className="text-slate-500">ZIP Code:</span> {lead.zipCode || "—"} ({lead.cityState || "Greater Charlotte, NC"})</div>
-            <div><span className="text-slate-500">Source:</span> {lead.leadSource}</div>
-            <div><span className="text-slate-500">Priority:</span> {lead.priority}</div>
-            <div><span className="text-slate-500">Est. Job Value:</span> {formatUsd(lead.estimatedValueUsd)}</div>
-            <div><span className="text-slate-500">Qualification Score:</span> {lead.qualificationScore}/100</div>
-            <div><span className="text-slate-500">Issue:</span> {lead.issueDescription || "—"}</div>
+          <div className="saas-card p-5 space-y-3 text-xs">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-sm font-semibold text-white">Qualification &amp; Contact</h2>
+              <span className="font-metric px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-400/25">
+                {lead.qualificationScore}/100
+              </span>
+            </div>
+            <div className="space-y-2 text-slate-300">
+              <div className="flex items-center gap-2"><Mail className="w-3.5 h-3.5 text-slate-400" /> {lead.email || "—"}</div>
+              <div className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-slate-400" /> {lead.phone || "—"}</div>
+              <div className="flex items-center gap-2">
+                <MapPin className="w-3.5 h-3.5 text-slate-400" /> ZIP {lead.zipCode || "—"} ({lead.cityState || "Charlotte, NC"})
+              </div>
+            </div>
+            <div className="pt-2 border-t border-slate-800/80 space-y-1.5 text-slate-400">
+              <div>Source: <span className="text-slate-200">{lead.leadSource}</span></div>
+              <div>Est. Job Value: <span className="font-metric text-emerald-300 font-semibold">{formatUsd(lead.estimatedValueUsd)}</span></div>
+              <div>SMS Consent: <span className={lead.smsConsent ? "text-emerald-300" : "text-amber-300"}>{lead.smsConsent ? "Verified (Demo)" : "Not Opted In"}</span></div>
+              <div className="pt-1 text-slate-300 leading-relaxed">{lead.issueDescription || "No issue summary provided."}</div>
+            </div>
           </div>
 
-          <form onSubmit={bookAppt} className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
-            <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
-              <CalendarPlus className="w-4 h-4 text-sky-600" /> Book Appointment
+          <form onSubmit={bookAppt} className="saas-card p-5 space-y-3">
+            <h2 className="font-display text-sm font-semibold text-white flex items-center gap-1.5">
+              <CalendarPlus className="w-4 h-4 text-cyan-400" /> Book Appointment
             </h2>
-            <input type="date" value={apptDate} onChange={(e) => setApptDate(e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg" required />
-            <input type="time" value={apptTime} onChange={(e) => setApptTime(e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg" required />
-            <button type="submit" className="w-full py-2 rounded-lg bg-navy-900 text-white text-sm font-medium hover:bg-navy-800">
+            <input type="date" value={apptDate} onChange={(e) => setApptDate(e.target.value)} className="saas-input" required />
+            <input type="time" value={apptTime} onChange={(e) => setApptTime(e.target.value)} className="saas-input" required />
+            {availableSlots.length > 0 && (
+              <div>
+                <div className="text-[11px] text-slate-400 mb-1.5">Open ET slots for {apptDate}:</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {availableSlots.slice(0, 6).map((s) => (
+                    <button
+                      key={s.startTime}
+                      type="button"
+                      onClick={() => setApptTime(s.startTime)}
+                      className={`text-[11px] font-metric px-2 py-1 rounded-md border transition-colors ${
+                        apptTime === s.startTime
+                          ? "bg-cyan-500/20 border-cyan-400/50 text-cyan-200"
+                          : "bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500"
+                      }`}
+                    >
+                      {formatTime12h(s.startTime)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <button type="submit" className="saas-btn-primary w-full">
               Confirm Booking
             </button>
           </form>
 
-          <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
+          <div className="saas-card p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
-                <Repeat className="w-4 h-4 text-sky-600" /> Follow-up Tasks ({followUps.length})
+              <h2 className="font-display text-sm font-semibold text-white flex items-center gap-1.5">
+                <Repeat className="w-4 h-4 text-cyan-400" /> Follow-up Tasks ({followUps.length})
               </h2>
-              <button onClick={scheduleFollowUp} className="text-xs font-medium text-sky-600 hover:underline">
+              <button type="button" onClick={scheduleFollowUp} className="text-xs font-medium text-cyan-300 hover:underline">
                 + Schedule
               </button>
             </div>
-            {followUps.map((f: any) => (
-              <div key={f.id} className="p-2.5 bg-slate-50 rounded-lg text-xs">
-                <div className="font-medium text-slate-800">{f.followUpType} · {f.status}</div>
-                <div className="text-slate-500 mt-0.5">{f.messageTemplate}</div>
-              </div>
-            ))}
+            {followUps.length === 0 ? (
+              <p className="text-xs text-slate-400">No follow-up tasks scheduled yet.</p>
+            ) : (
+              followUps.map((f: any) => (
+                <div key={f.id} className="p-3 rounded-xl bg-slate-950/65 border border-slate-800/80 text-xs space-y-1">
+                  <div className="font-medium text-white">{f.followUpType} · {f.status}</div>
+                  <div className="text-slate-400 leading-relaxed">{f.messageTemplate}</div>
+                </div>
+              ))
+            )}
           </div>
         </div>
 
+        {/* Right Column */}
         <div className="lg:col-span-2 space-y-6">
-          <form onSubmit={sendSimulatedContact} className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
+          <form onSubmit={sendSimulatedContact} className="saas-card p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
-                <Mail className="w-4 h-4 text-sky-600" /> Contact Lead (Simulated AI Outreach)
+              <h2 className="font-display text-sm font-semibold text-white flex items-center gap-1.5">
+                <Mail className="w-4 h-4 text-cyan-400" /> Contact Lead (Simulated AI Outreach)
               </h2>
               <div className="flex items-center gap-2">
                 <select
                   value={contactChannel}
                   onChange={(e) => setContactChannel(e.target.value === "SMS" ? "SMS" : "Email")}
-                  className="text-xs border border-slate-200 rounded-md px-2 py-1 bg-white"
+                  className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-slate-100"
                 >
                   <option value="Email">Email (Simulated)</option>
                   <option value="SMS">SMS (Simulated)</option>
                 </select>
-                <button
-                  type="button"
-                  onClick={autoFillOutreach}
-                  className="text-xs px-2.5 py-1 rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50"
-                >
-                  Auto-fill AI Message
+                <button type="button" onClick={autoFillOutreach} className="saas-btn-secondary py-1 px-2.5 text-xs">
+                  <Sparkles className="w-3.5 h-3.5 text-cyan-400" /> Auto-fill AI Message
                 </button>
               </div>
             </div>
             <textarea
-              rows={2}
+              rows={3}
               value={contactMsg}
               onChange={(e) => setContactMsg(e.target.value)}
               placeholder="Write a simulated outreach message or click Auto-fill AI Message..."
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg"
+              className="saas-input"
               required
             />
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <label className="inline-flex items-center gap-2 text-xs text-slate-600">
+              <label className="inline-flex items-center gap-2 text-xs text-slate-300">
                 <input
                   type="checkbox"
                   checked={simulateReply}
                   onChange={(e) => setSimulateReply(e.target.checked)}
+                  className="accent-cyan-400"
                 />
                 Simulate realistic customer reply in timeline
               </label>
-              <button type="submit" className="px-4 py-2 rounded-lg bg-sky-600 text-white text-sm font-medium hover:bg-sky-700">
+              <button type="submit" className="saas-btn-primary text-xs">
                 Send Simulated {contactChannel}
               </button>
             </div>
           </form>
 
-          <form onSubmit={addNote} className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
-            <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
-              <StickyNote className="w-4 h-4 text-amber-500" /> Internal Notes ({notes.length})
+          <form onSubmit={addNote} className="saas-card p-5 space-y-3">
+            <h2 className="font-display text-sm font-semibold text-white flex items-center gap-1.5">
+              <StickyNote className="w-4 h-4 text-amber-400" /> Internal Dispatcher Notes ({notes.length})
             </h2>
             <div className="flex gap-2">
               <input
                 value={noteText}
                 onChange={(e) => setNoteText(e.target.value)}
                 placeholder="Add internal dispatcher note..."
-                className="flex-1 px-3 py-2 text-sm border border-slate-200 rounded-lg"
+                className="saas-input flex-1"
               />
-              <button type="submit" className="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium">Add Note</button>
+              <button type="submit" className="saas-btn-secondary shrink-0">Add Note</button>
             </div>
             <div className="space-y-2">
               {notes.map((n: any) => (
-                <div key={n.id} className="p-3 rounded-lg bg-amber-50/60 border border-amber-200/70 text-xs">
-                  <div className="font-medium text-slate-800">{n.authorName} · {new Date(n.createdAt).toLocaleString()}</div>
-                  <div className="text-slate-700 mt-1">{n.content}</div>
+                <div key={n.id} className="p-3 rounded-xl bg-amber-500/8 border border-amber-500/20 text-xs">
+                  <div className="font-medium text-amber-200">{n.authorName} · {new Date(n.createdAt).toLocaleString("en-US")}</div>
+                  <div className="text-slate-200 mt-1">{n.content}</div>
                 </div>
               ))}
             </div>
           </form>
 
-          <div className="bg-white rounded-xl border border-slate-200 p-5">
-            <h2 className="text-sm font-semibold text-slate-900 mb-3">Communication & AI Timeline</h2>
+          <div className="saas-card p-5">
+            <h2 className="font-display text-sm font-semibold text-white mb-3">Communication &amp; AI Timeline</h2>
             <div className="space-y-3">
-              {communications.map((c: any) => (
-                <div key={c.id} className={`p-3 rounded-lg border border-slate-200 text-xs ${c.direction === "Inbound" ? "bg-sky-50/50" : "bg-white"}`}>
-                  <div className="flex justify-between font-medium text-slate-800">
-                    <span>{c.channel} ({c.direction}) — {c.subject}</span>
-                    <span className={`px-2 py-0.5 rounded ${
-                      c.deliveryStatus.includes("Blocked") ? "bg-red-50 text-red-700" :
-                      c.deliveryStatus.includes("Reply") ? "bg-emerald-50 text-emerald-700" :
-                      "bg-slate-100 text-slate-600"
-                    }`}>{c.deliveryStatus}</span>
-                  </div>
-                  <p className="text-slate-600 mt-1">{c.content}</p>
-                </div>
-              ))}
-              {messages.length > 0 && (
-                <div className="pt-2 border-t border-slate-100">
-                  <div className="text-xs font-semibold text-slate-700 mb-2">AI Conversation History</div>
-                  {messages.map((m: any) => (
-                    <div key={m.id} className="text-xs py-1">
-                      <span className="font-semibold uppercase text-slate-500">{m.role}: </span>
-                      <span className="text-slate-800">{m.content}</span>
+              {communications.length === 0 ? (
+                <p className="text-xs text-slate-400">No simulated communications logged yet.</p>
+              ) : (
+                communications.map((c: any) => (
+                  <div
+                    key={c.id}
+                    className={`p-3.5 rounded-xl border text-xs ${
+                      c.direction === "Inbound"
+                        ? "bg-cyan-500/8 border-cyan-400/25"
+                        : "bg-slate-950/65 border-slate-800/80"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-medium text-white">
+                      <span>{c.channel} ({c.direction}) — {c.subject}</span>
+                      <DeliveryStatusBadge status={c.deliveryStatus} />
                     </div>
-                  ))}
+                    <p className="text-slate-300 mt-1.5 leading-relaxed">{c.content}</p>
+                  </div>
+                ))
+              )}
+
+              {messages.length > 0 && (
+                <div className="pt-3 border-t border-slate-800/80">
+                  <div className="text-xs font-semibold text-slate-300 mb-2">AI Conversation History</div>
+                  <div className="space-y-1.5">
+                    {messages.map((m: any) => (
+                      <div key={m.id} className="text-xs py-1 px-2.5 rounded-lg bg-slate-950/50">
+                        <span className="font-metric font-semibold uppercase text-cyan-300">{m.role}: </span>
+                        <span className="text-slate-200">{m.content}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 p-5">
-            <h2 className="text-sm font-semibold text-slate-900 mb-2">Appointments ({appointments.length})</h2>
+          <div className="saas-card p-5">
+            <h2 className="font-display text-sm font-semibold text-white mb-3">Appointments ({appointments.length})</h2>
             {appointments.length === 0 ? (
-              <p className="text-xs text-slate-500">No appointments booked yet.</p>
+              <p className="text-xs text-slate-400">No appointments booked yet.</p>
             ) : (
-              appointments.map((a: any) => (
-                <div key={a.id} className="p-3 rounded-lg border border-slate-200 text-xs flex justify-between items-center mb-2">
-                  <div>
-                    <div className="font-semibold text-slate-900">{a.serviceType}</div>
-                    <div className="text-slate-500">{a.appointmentDate} · {formatTime12h(a.startTime)}–{formatTime12h(a.endTime)} ET</div>
+              <div className="space-y-2">
+                {appointments.map((a: any) => (
+                  <div
+                    key={a.id}
+                    className="p-3 rounded-xl border border-slate-800 bg-slate-950/65 text-xs flex justify-between items-center"
+                  >
+                    <div>
+                      <div className="font-semibold text-white">{a.serviceType}</div>
+                      <div className="font-metric text-slate-400 mt-0.5">
+                        {a.appointmentDate} · {formatTime12h(a.startTime)}–{formatTime12h(a.endTime)} ET
+                      </div>
+                    </div>
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-medium">
+                      {a.status}
+                    </span>
                   </div>
-                  <span className="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 font-medium">{a.status}</span>
-                </div>
-              ))
+                ))}
+              </div>
             )}
           </div>
         </div>
